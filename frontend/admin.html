@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Portal - PlacementHub</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.admin-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+.application-details {
+    background: #f8f9fa;
+    padding: 1rem;
+    border-radius: 8px;
+    margin-top: 0.5rem;
+}
+.action-buttons {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+.review-section {
+    background: #fff;
+    padding: 1.5rem;
+    border-radius: 8px;
+    border: 1px solid #e0e0e0;
+    margin-top: 1rem;
+}
+</style>
+</head>
+<body>
+
+  <section class="auth-screen" id="authScreen">
+    <div class="auth-brand"><span class="logo-mark">P</span><span>PlacementHub Admin</span></div>
+    <div class="auth-card">
+      <div class="auth-heading">
+        <span class="welcome-kicker">Recruiter & Admin Portal</span>
+        <h1>Admin Login</h1>
+        <p>Manage placements, applications, and job postings</p>
+      </div>
+      <form id="adminLoginForm" class="auth-form">
+        <div class="form-group"><label for="adminEmail">Email</label><input type="email" id="adminEmail" value="admin@placement.com" required></div>
+        <div class="form-group"><label for="adminPassword">Password</label><input type="password" id="adminPassword" value="admin123" required></div>
+        <button class="btn btn-primary btn-block" type="submit">Log in as Admin</button>
+        <p class="auth-hint">Demo accounts:<br>
+        Admin: admin@placement.com / admin123<br>
+        Recruiter: recruiter@technova.com / recruiter123</p>
+      </form>
+    </div>
+  </section>
+
+  <div class="mobile-topbar hidden" id="mobileTopbar">
+    <button id="menuToggle" class="icon-btn" aria-label="Menu">☰</button>
+    <span class="mobile-logo">PlacementHub Admin</span>
+  </div>
+
+  <div class="app-shell hidden" id="appShell">
+
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <span class="logo-mark">P</span>
+        <span class="logo-text">PlacementHub Admin</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-page="dashboard">
+          <span class="nav-icon">⌂</span> Dashboard
+        </button>
+        <button class="nav-item" data-page="all-applications">
+          <span class="nav-icon">📋</span> All Applications
+        </button>
+        <button class="nav-item" data-page="manage-jobs">
+          <span class="nav-icon">💼</span> Manage Jobs
+        </button>
+        <button class="nav-item" data-page="students">
+          <span class="nav-icon">👥</span> Students
+        </button>
+        <button class="nav-item" data-page="analytics">
+          <span class="nav-icon">📊</span> Analytics
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="btn btn-primary btn-block" data-page="add-job">
+          + Post New Job
+        </button>
+        <button class="btn btn-ghost btn-block" id="logoutBtn" type="button">Log out</button>
+        <div id="adminInfo" class="mode-badge"></div>
+      </div>
+    </aside>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <main class="main-content">
+
+      <!-- DASHBOARD PAGE -->
+      <section class="page active" id="page-dashboard">
+        <div class="page-header">
+          <div>
+            <h1 id="welcomeHeading">Admin Dashboard</h1>
+            <p class="subtitle">Overview of placement activities and statistics</p>
+          </div>
+        </div>
+
+        <div class="admin-stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon stat-icon-blue">📨</div>
+            <div>
+              <div class="stat-value" id="statTotalApplications">0</div>
+              <div class="stat-label">Total Applications</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon stat-icon-amber">⏳</div>
+            <div>
+              <div class="stat-value" id="statPending">0</div>
+              <div class="stat-label">Pending Review</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon stat-icon-purple">⭐</div>
+            <div>
+              <div class="stat-value" id="statShortlisted">0</div>
+              <div class="stat-label">Shortlisted</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon stat-icon-green">🎉</div>
+            <div>
+              <div class="stat-value" id="statSelected">0</div>
+              <div class="stat-label">Selected</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon stat-icon-blue">💼</div>
+            <div>
+              <div class="stat-value" id="statActiveJobs">0</div>
+              <div class="stat-label">Active Jobs</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon stat-icon-purple">👥</div>
+            <div>
+              <div class="stat-value" id="statTotalStudents">0</div>
+              <div class="stat-label">Registered Students</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-block">
+          <div class="section-header">
+            <h2>Recent Applications</h2>
+          </div>
+          <div class="table-wrapper">
+            <table class="data-table" id="recentApplicationsTable">
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>Job Title</th>
+                  <th>Company</th>
+                  <th>Applied Date</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="recentApplicationsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ALL APPLICATIONS PAGE -->
+      <section class="page" id="page-all-applications">
+        <div class="page-header">
+          <div>
+            <h1>All Applications</h1>
+            <p class="subtitle">Review and manage all student applications</p>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <div class="status-tabs" id="statusTabs">
+            <button class="status-tab active" data-status="All">All</button>
+            <button class="status-tab" data-status="Applied">Applied</button>
+            <button class="status-tab" data-status="Under Review">Under Review</button>
+            <button class="status-tab" data-status="Shortlisted">Shortlisted</button>
+            <button class="status-tab" data-status="Rejected">Rejected</button>
+            <button class="status-tab" data-status="Selected">Selected</button>
+          </div>
+        </div>
+
+        <div class="table-wrapper">
+          <table class="data-table" id="applicationsTable">
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Email</th>
+                <th>Job</th>
+                <th>Applied</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="applicationsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- MANAGE JOBS PAGE -->
+      <section class="page" id="page-manage-jobs">
+        <div class="page-header">
+          <div>
+            <h1>Manage Jobs</h1>
+            <p class="subtitle">View and manage all job postings</p>
+          </div>
+        </div>
+
+        <div class="table-wrapper">
+          <table class="data-table" id="jobsTable">
+            <thead>
+              <tr>
+                <th>Job Title</th>
+                <th>Company</th>
+                <th>Location</th>
+                <th>Type</th>
+                <th>Applications</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="jobsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- STUDENTS PAGE -->
+      <section class="page" id="page-students">
+        <div class="page-header">
+          <div>
+            <h1>Students</h1>
+            <p class="subtitle">All registered students</p>
+          </div>
+        </div>
+
+        <div class="table-wrapper">
+          <table class="data-table" id="studentsTable">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>College</th>
+                <th>Degree</th>
+                <th>Skills</th>
+                <th>Applications</th>
+              </tr>
+            </thead>
+            <tbody id="studentsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ANALYTICS PAGE -->
+      <section class="page" id="page-analytics">
+        <div class="page-header">
+          <div>
+            <h1>Analytics</h1>
+            <p class="subtitle">Placement statistics and insights</p>
+          </div>
+        </div>
+
+        <div class="section-block">
+          <h2>Applications by Status</h2>
+          <div id="statusChart" style="min-height: 200px; background: #f8f9fa; padding: 2rem; border-radius: 8px;">
+            <div id="statusChartContent"></div>
+          </div>
+        </div>
+
+        <div class="section-block">
+          <h2>Top Colleges by Placements</h2>
+          <div class="table-wrapper">
+            <table class="data-table" id="collegeStatsTable">
+              <thead>
+                <tr>
+                  <th>College</th>
+                  <th>Students</th>
+                  <th>Applications</th>
+                  <th>Placements</th>
+                  <th>Success Rate</th>
+                </tr>
+              </thead>
+              <tbody id="collegeStatsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ADD JOB PAGE -->
+      <section class="page" id="page-add-job">
+        <div class="page-header">
+          <div>
+            <h1>Post New Job</h1>
+            <p class="subtitle">Add a new job opportunity</p>
+          </div>
+        </div>
+
+        <form class="card-form" id="addJobForm">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Company Name</label>
+              <input type="text" id="jobCompanyName" required>
+            </div>
+            <div class="form-group">
+              <label>Job Title</label>
+              <input type="text" id="jobTitle" required>
+            </div>
+            <div class="form-group">
+              <label>Location</label>
+              <input type="text" id="jobLocation" required>
+            </div>
+            <div class="form-group">
+              <label>Job Type</label>
+              <select id="jobType" required>
+                <option value="">Select type</option>
+                <option value="Full Time">Full Time</option>
+                <option value="Internship">Internship</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Experience</label>
+              <input type="text" id="jobExperience" placeholder="e.g. 0-1 years" required>
+            </div>
+            <div class="form-group">
+              <label>Salary Range</label>
+              <input type="text" id="jobSalary" placeholder="e.g. 4-6 LPA">
+            </div>
+            <div class="form-group form-group-full">
+              <label>Required Skills (comma separated)</label>
+              <input type="text" id="jobSkills" placeholder="e.g. Java, SQL, Spring Boot" required>
+            </div>
+            <div class="form-group form-group-full">
+              <label>Description</label>
+              <textarea id="jobDescription" rows="4" required></textarea>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Post Job</button>
+          </div>
+        </form>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- APPLICATION REVIEW MODAL -->
+  <div class="modal-overlay hidden" id="reviewModalOverlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Review Application</h2>
+        <button class="icon-btn" id="closeReviewModal">✕</button>
+      </div>
+      <div class="modal-body" id="reviewModalBody">
+        <div class="application-details" id="applicationDetails"></div>
+        <div class="review-section">
+          <h3>Review Actions</h3>
+          <div class="form-group">
+            <label>Update Status</label>
+            <select id="reviewStatus" class="filter-select">
+              <option value="Applied">Applied</option>
+              <option value="Under Review">Under Review</option>
+              <option value="Shortlisted">Shortlisted</option>
+              <option value="Rejected">Rejected</option>
+              <option value="Selected">Selected</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Review Notes</label>
+            <textarea id="reviewNotes" rows="3" placeholder="Add your review notes..."></textarea>
+          </div>
+          <div class="action-buttons">
+            <button class="btn btn-primary" id="saveReviewBtn">Save Review</button>
+            <button class="btn btn-ghost" id="closeReviewBtn">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATIONS -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="admin-script.js"></script>
+</body>
+</html>
